@@ -19,9 +19,6 @@ pub enum OcxError {
 
     #[error("Invalid version format: {0}")]
     InvalidVersion(String),
-
-    #[error("Network error: {0}")]
-    Network(String),
 }
 
 pub type Result<T> = std::result::Result<T, OcxError>;
