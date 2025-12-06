@@ -31,3 +31,8 @@ result
 .agents
 .direnv
 .envrc
+
+
+# Added by cargo
+
+/target
