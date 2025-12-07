@@ -5,7 +5,8 @@ use bollard::query_parameters::{
     CreateContainerOptionsBuilder,
     StartContainerOptions,
 };
-use bollard::container::{AttachContainerResults, ResizeContainerTtyOptions};
+use bollard::container::AttachContainerResults;
+use bollard::query_parameters::ResizeContainerTTYOptionsBuilder;
 use termion::raw::IntoRawMode;
 use termion::{async_stdin, terminal_size};
 use futures_util::StreamExt;
@@ -74,14 +75,13 @@ impl<'a> ContainerRunner<'a> {
         // 3. Resize container TTY to match current terminal size
         if let Ok((width, height)) = terminal_size() {
             debug!("Resizing container TTY to {}x{}", width, height);
+            let resize_options = ResizeContainerTTYOptionsBuilder::default()
+                .w(width as i32)
+                .h(height as i32)
+                .build();
+            
             self.client
-                .resize_container_tty(
-                    &container.id,
-                    ResizeContainerTtyOptions {
-                        width,
-                        height,
-                    },
-                )
+                .resize_container_tty(&container.id, resize_options)
                 .await
                 .map_err(|e| OcxError::ContainerResizeFailed(e.to_string()))?;
         } else {
