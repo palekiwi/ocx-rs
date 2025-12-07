@@ -1,5 +1,6 @@
-use bollard::image::BuildImageOptions;
+use bollard::query_parameters::BuildImageOptionsBuilder;
 use bollard::Docker;
+use bollard::body_full;
 use bytes::Bytes;
 use colored::Colorize;
 use futures::StreamExt;
@@ -41,19 +42,18 @@ impl<'a> ImageBuilder<'a> {
         let mut build_args = HashMap::new();
         build_args.insert("OPENCODE_VERSION".to_string(), config.version.clone());
 
-        let options = BuildImageOptions {
-            dockerfile: "Dockerfile".to_string(),
-            t: config.tag.clone(),
-            nocache: config.no_cache,
-            rm: true,
-            forcerm: true,
-            buildargs: build_args,
-            ..Default::default()
-        };
+        let options = BuildImageOptionsBuilder::new()
+            .dockerfile("Dockerfile")
+            .t(&config.tag)
+            .nocache(config.no_cache)
+            .rm(true)
+            .forcerm(true)
+            .buildargs(&build_args)
+            .build();
 
         // Execute build
         debug!("Starting Docker build with options: {:?}", options);
-        let mut stream = self.client.build_image(options, None, Some(build_context));
+        let mut stream = self.client.build_image(options, None, Some(body_full(build_context)));
 
         // Stream build output
         let mut last_step = 0;
