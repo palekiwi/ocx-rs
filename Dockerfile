@@ -43,4 +43,4 @@ WORKDIR /workspace
 # SSL certificates
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
-ENTRYPOINT ["opencode"]
+CMD ["opencode"]
