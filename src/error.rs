@@ -19,6 +19,24 @@ pub enum OcxError {
 
     #[error("Invalid version format: {0}")]
     InvalidVersion(String),
+
+    #[error("Container creation failed: {0}")]
+    ContainerCreateFailed(String),
+
+    #[error("Container start failed: {0}")]
+    ContainerStartFailed(String),
+
+    #[error("Failed to attach to container: {0}")]
+    ContainerAttachFailed(String),
+
+    #[error("Failed to resize container TTY: {0}")]
+    ContainerResizeFailed(String),
+
+    #[error("Failed to set up terminal: {0}")]
+    TerminalSetupFailed(String),
+
+    #[error("Workspace not found: {0}")]
+    WorkspaceNotFound(String),
 }
 
 pub type Result<T> = std::result::Result<T, OcxError>;
