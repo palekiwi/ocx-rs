@@ -8,10 +8,10 @@ use bollard::query_parameters::{
 use bollard::container::AttachContainerResults;
 use bollard::query_parameters::ResizeContainerTTYOptionsBuilder;
 use termion::raw::IntoRawMode;
-use termion::{async_stdin, terminal_size};
+use termion::terminal_size;
 use futures_util::StreamExt;
-use tokio::io::AsyncWriteExt;
-use std::io::{Read, Write};
+use tokio::io::{AsyncWriteExt, AsyncReadExt};
+use std::io::Write;
 use tracing::{debug, error, info};
 
 use crate::config::StartConfig;
@@ -114,11 +114,25 @@ impl<'a> ContainerRunner<'a> {
         // 6. Spawn async stdin forwarding task
         // This runs in the background, forwarding terminal input to container
         tokio::spawn(async move {
-            let mut stdin = async_stdin().bytes();
-            while let Some(Ok(byte)) = stdin.next() {
-                if input.write_all(&[byte]).await.is_err() {
-                    debug!("Stdin forwarding ended");
-                    break;
+            let mut stdin = tokio::io::stdin();
+            let mut buffer = [0u8; 1024];
+            
+            loop {
+                match stdin.read(&mut buffer).await {
+                    Ok(0) => {
+                        debug!("Stdin closed (EOF)");
+                        break;
+                    }
+                    Ok(n) => {
+                        if input.write_all(&buffer[..n]).await.is_err() {
+                            debug!("Stdin forwarding ended - container input closed");
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        error!("Failed to read from stdin: {}", e);
+                        break;
+                    }
                 }
             }
         });
