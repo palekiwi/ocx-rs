@@ -164,9 +164,8 @@ impl<'a> ContainerRunner<'a> {
 
         info!("Container session ended");
         
-        // NOTE: Container is NOT automatically removed
-        // User can manually remove with: docker rm {container_name}
-        // Phase 2 will add automatic cleanup
+        // NOTE: Container is automatically removed when it exits due to auto_remove: true
+        // This is equivalent to the docker run --rm flag
         
         Ok(())
     }
@@ -190,8 +189,8 @@ impl<'a> ContainerRunner<'a> {
             // Mount workspace directory
             binds: Some(vec![workspace_mount]),
             
-            // Note: auto_remove field does NOT exist in Bollard
-            // Manual cleanup will be handled in Phase 2
+            // Automatically remove container when it exits (equivalent to --rm)
+            auto_remove: Some(true),
             
             ..Default::default()
         };
