@@ -5,7 +5,7 @@ mod error;
 
 use clap::Parser;
 use cli::{Cli, Commands};
-use config::{BuildConfig, StartConfig};
+use config::{BuildConfig, StartConfig, ConfigDisplay};
 use docker::{DockerClient, ImageBuilder, ContainerRunner};
 use tracing::{error, info};
 use tracing_subscriber::{fmt, EnvFilter};
@@ -86,6 +86,12 @@ async fn main() {
 
             // Run the container
             runner.run(&config).await
+        }
+        Commands::Config(args) => {
+            // Display current configuration
+            let config_display = ConfigDisplay::new();
+            config_display.display(args.verbose);
+            Ok(())
         }
     };
 

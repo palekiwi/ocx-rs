@@ -13,9 +13,12 @@ pub struct Cli {
 pub enum Commands {
     /// Build OpenCode Docker image
     Build(BuildArgs),
-    
+
     /// Start OpenCode container
     Start(StartArgs),
+
+    /// Display current configuration
+    Config(ConfigArgs),
 }
 
 #[derive(Args)]
@@ -66,4 +69,11 @@ pub struct StartArgs {
     /// Additional command arguments
     #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     pub args: Vec<String>,
+}
+
+#[derive(Args)]
+pub struct ConfigArgs {
+    /// Show verbose configuration details
+    #[arg(short, long)]
+    pub verbose: bool,
 }
